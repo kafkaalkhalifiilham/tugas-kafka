@@ -1,20 +1,28 @@
-<?php
-require_once "koneksi.php";
 
+<?php
 header("Content-Type: application/json; charset=UTF-8");
 
-$query = mysqli_query(
-    $conn,
-    "SELECT id, nama, deskripsi, harga FROM produk ORDER BY id DESC"
-);
+include "koneksi.php";
+
+$query = mysqli_query($koneksi, "SELECT * FROM produk");
 
 if (!$query) {
     http_response_code(500);
-    echo json_encode(["error" => "Gagal mengambil data produk"]);
+    echo json_encode([
+        "error" => mysqli_error($koneksi)
+    ]);
     exit;
 }
 
-$data = mysqli_fetch_all($query, MYSQLI_ASSOC);
+$data = [];
 
-echo json_encode($data, JSON_UNESCAPED_UNICODE);
+while ($row = mysqli_fetch_assoc($query)) {
+    $data[] = [
+        "nama" => $row["nama"],
+        "deskripsi" => $row["deskripsi"],
+        "harga" => $row["harga"]
+    ];
+}
+
+echo json_encode($data);
 ?>
